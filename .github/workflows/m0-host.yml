@@ -1,0 +1,30 @@
+name: M0 - verificaciones host
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  host:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Documentacion requerida
+        run: |
+          set -euo pipefail
+          for file in LICENSE NOTICE README.md AGENTS.md BRIEF.md BLOCKERS.md UPSTREAM.md docs/base.md docs/flash.md docs/solo-rx.md docs/limites.md; do
+            test -s "$file"
+          done
+      - name: Pruebas de interfaz existentes
+        run: |
+          set -euo pipefail
+          flags=(-std=c11 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -Isrc)
+          gcc "${flags[@]}" src/settings.c tests/test_settings.c -o /tmp/test_settings
+          /tmp/test_settings
+          gcc "${flags[@]}" tests/test_ptt_status.c -o /tmp/test_ptt_status
+          /tmp/test_ptt_status
+          gcc "${flags[@]}" tests/test_display_controller.c -o /tmp/test_display_controller
+          /tmp/test_display_controller

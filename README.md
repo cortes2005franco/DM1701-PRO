@@ -30,3 +30,19 @@ Interfaz, preferencias, aprendizaje de programación embebida y seguridad en rad
 - [Revisión de interfaz](docs/revision-integracion-interfaz.md)
 
 El repositorio separado de pruebas aritméticas genéricas no es necesario para estas comprobaciones de interfaz. No se requiere repetir estas pruebas para considerar resueltos los bloqueos enumerados.
+
+## Registro de hitos M0–M8
+
+| Hito | Estado |
+|---|---|
+| M0 | T0 en revisión; inventario documental parcial T1 |
+| M1 | Pendiente |
+| M2 | Pendiente |
+| M3 | Pendiente |
+| M4 | Pendiente |
+| M5 | Fuera del alcance de acceso no autorizado |
+| M6 | Fuera del alcance de acceso no autorizado |
+| M7 | Pendiente de definición autorizada |
+| M8 | Pendiente |
+
+Los resultados previos se conservan; no representan cierre de los hitos nuevos. [Bloqueos](BLOCKERS.md) · [Referencia externa](UPSTREAM.md).

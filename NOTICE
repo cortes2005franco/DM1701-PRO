@@ -1,0 +1,7 @@
+# Avisos de licencia
+
+LICENSE se aplica a las nuevas contribuciones originales de este hito. No cambia licencias de código preexistente ni de terceros. La procedencia del código previo debe verificarse antes de redistribuirlo.
+
+RadioFoundry declara MIT, copyright 2026 The RadioFoundry Authors (see AUTHORS). Consultado en https://github.com/RadioFoundry/RadioFoundry/blob/a4b7d594fcb15f3c8d8ff6f99311c251f1bcf783/LICENSE . No se ha importado código ni códecs de ese repositorio en este hito. Sus componentes de terceros conservan sus avisos propios.
+
+No se ha importado material adicional de OpenGD77 ni se ha comprobado su licencia por archivo. No se distribuye ningún blob AMBE.
