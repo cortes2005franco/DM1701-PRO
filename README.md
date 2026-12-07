@@ -35,7 +35,7 @@ El repositorio separado de pruebas aritméticas genéricas no es necesario para 
 
 | Hito | Estado |
 |---|---|
-| M0 | T0 en revisión; inventario documental parcial T1 |
+| M0 | T0: CI host aprobada; T1: revisión documental de FM, memorias, menús, CPS y licencias; M0 abierto |
 | M1 | Pendiente |
 | M2 | Pendiente |
 | M3 | Pendiente |
@@ -46,3 +46,6 @@ El repositorio separado de pruebas aritméticas genéricas no es necesario para 
 | M8 | Pendiente |
 
 Los resultados previos se conservan; no representan cierre de los hitos nuevos. [Bloqueos](BLOCKERS.md) · [Referencia externa](UPSTREAM.md).
+
+- [CI T0 aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47927263583).
+- [Inventario documental T1](docs/base.md).
