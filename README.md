@@ -59,4 +59,6 @@ Los resultados previos se conservan; no representan cierre de los hitos nuevos. 
 - T6 ampliado: validación de longitud exacta de registros de preferencias, 70 comprobaciones previstas y fuzzing de entradas cortas. [CI aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47931021007).
 - Avance según los criterios originales: M0 abierto; 0 de 9 hitos cerrados. No hay firmware integrado. Los resultados host no equivalen a progreso de integración o validación RF.
 
-- Optimización CI de módulos portables: host y fuzzing en paralelo, puerta conjunta y registros descargables. Sin integración de firmware ni avance de recepción RF; nueva CI pendiente.
+- Optimización CI de módulos portables: host y fuzzing en paralelo, puerta conjunta y registros descargables. Sin integración de firmware ni avance de recepción RF; [CI aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47932072239).
+
+- [T2: evaluación de integración y decisión](docs/integracion.md). No se ha importado ni compilado firmware. El alcance original no se puede completar mediante esta revisión.

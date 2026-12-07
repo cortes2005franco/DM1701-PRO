@@ -15,4 +15,6 @@
 - T6 parcial: fuzzing de preferencias sintéticas; no cubre tramas de radio ni descifrado. CI anterior aprobada (47930194885); ampliación de pruebas de longitud aprobada (47931021007).
 - T12: comprobación instrumental externa pendiente; UV-9R Plus opcional. No hay certificación de ausencia de emisiones.
 
-- La optimización CI aún debe validarse en GitHub. No modifica ni resuelve los bloqueos de integración o hardware.
+- La optimización CI quedó validada (47932072239). No modifica ni resuelve los bloqueos de integración o hardware.
+
+- T2: revisión documental registrada en docs/integracion.md; integración no realizada. El objetivo de recuperación de claves sin autorización queda excluido. No hay una imagen que pueda instalarse.
