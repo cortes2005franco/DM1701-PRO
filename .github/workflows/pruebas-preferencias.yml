@@ -24,6 +24,8 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -Isrc src/settings.c tests/test_settings.c -o /tmp/test_settings
           /tmp/test_settings
+          gcc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -Isrc tests/test_ptt_status.c -o /tmp/test_ptt_status
+          /tmp/test_ptt_status
       - name: Comprobar compilador ARM
         run: clang --version
       - name: Compilar todos los modulos portables de interfaz
@@ -34,6 +36,7 @@ jobs:
           #include "display_preferences.h"
           #include "display_menu.h"
           #include "display_idle.h"
+          #include "ptt_status.h"
           bool check_ui(void) {
               dm_display_preferences_t p={50,20,15};
               dm_display_menu_t m;
@@ -49,7 +52,8 @@ jobs:
               if(!dm_display_idle_configure(&idle,restored.timeout_seconds)) return false;
               dm_display_idle_tick(&idle,15000u);
               dm_display_idle_wake(&idle,DM_DISPLAY_BUTTON);
-              return idle.lit && restored.day_percent==51 && restored.night_percent==20;
+              return idle.lit && restored.day_percent==51 && restored.night_percent==20 &&
+                     dm_ptt_display_status(true,false)==DM_PTT_LOCK_REQUESTED;
           }
           EOF
           for source in src/settings.c /tmp/display_check.c; do
