@@ -28,3 +28,5 @@ jobs:
           /tmp/test_ptt_status
           gcc "${flags[@]}" tests/test_display_controller.c -o /tmp/test_display_controller
           /tmp/test_display_controller
+      - name: Sanitizadores y reproducibilidad de objeto portable
+        run: bash host/check-portable.sh

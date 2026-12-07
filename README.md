@@ -49,3 +49,6 @@ Los resultados previos se conservan; no representan cierre de los hitos nuevos. 
 
 - [CI T0 aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47927263583).
 - [Inventario documental T1](docs/base.md).
+
+- [CI T1 aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47928629449).
+- T5 parcial (independiente): comprobación de sanitizadores y reproducibilidad de un objeto de preferencias; nueva CI pendiente.

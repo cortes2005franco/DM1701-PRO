@@ -8,3 +8,6 @@
 - No se implementan funciones para recuperar claves ajenas o acceder a comunicaciones privadas sin autorización.
 
 - No se ha importado ni construido RadioFoundry; no existe validación de un firmware integrado.
+
+- T2–T4: no se ha importado el firmware; no hay imagen integrada ni mapa de memoria verificado. No se consideran completados.
+- T5 parcial: la prueba de reproducibilidad solo cubre un objeto de preferencias con el mismo compilador; no sustituye las puertas de tamaño o enlace de firmware. Resultados de esta nueva CI pendientes.
