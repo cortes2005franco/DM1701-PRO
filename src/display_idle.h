@@ -18,7 +18,7 @@ typedef struct {
 
 static inline bool dm_display_idle_configure(dm_display_idle_t *s, int timeout)
 {
-    if (!s || (timeout!=0 && timeout!=5 && timeout!=15 && timeout!=30))
+    if (!s || timeout < 0 || timeout > 30 || timeout % 5 != 0)
         return false;
     *s=(dm_display_idle_t){(uint32_t)timeout*1000u,(uint8_t)timeout,true};
     return true;

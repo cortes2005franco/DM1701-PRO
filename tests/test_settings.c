@@ -57,10 +57,10 @@ static void check_menu(void) {
 }
 static void check_idle(void) {
     dm_display_idle_t s;
-    const int timeouts[]={5,15,30};
+    const int timeouts[]={5,10,15,20,25,30};
     const dm_display_wake_t events[]={DM_DISPLAY_BUTTON,DM_DISPLAY_VOLUME,DM_DISPLAY_ACTIVITY_DEMO};
     unsigned count=0;
-    for(unsigned i=0;i<3;i++) {
+    for(unsigned i=0;i<sizeof(timeouts)/sizeof(timeouts[0]);i++) {
         uint32_t duration=(uint32_t)timeouts[i]*1000u;
         for(unsigned j=0;j<3;j++) {
             assert(dm_display_idle_configure(&s,timeouts[i]));
@@ -81,7 +81,7 @@ static void check_idle(void) {
     assert(dm_display_idle_configure(&s,0));
     dm_display_idle_tick(&s,UINT32_MAX);
     assert(s.lit);
-    assert(!dm_display_idle_configure(&s,10));
+    assert(!dm_display_idle_configure(&s,11));
     assert(s.timeout_s==0 && s.lit);
     dm_display_idle_wake(&s,(dm_display_wake_t)99);
     assert(s.lit && s.remaining_ms==0);
@@ -91,6 +91,14 @@ static void check_idle(void) {
 int main(void){
     check_menu();
     check_idle();
+    for(int t=-1;t<=31;t++) {
+        dm_display_preferences_t p={50,20,15};
+        dm_display_idle_t idle;
+        assert(dm_display_idle_configure(&idle,15));
+        assert(dm_display_preferences_set(&p,50,20,t)==dm_display_idle_configure(&idle,t));
+        assert(idle.timeout_s==p.timeout_seconds);
+    }
+    puts("33 timeout compatibility cases passed");
     uint8_t raw[DM_SETTINGS_BYTES],copy[DM_SETTINGS_BYTES];
     dm_settings_t s={77,30,false},out;
     unsigned checks=0;
