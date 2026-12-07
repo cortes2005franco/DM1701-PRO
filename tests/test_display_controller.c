@@ -28,6 +28,25 @@ int main(void)
     assert(!c.idle.lit);
     dm_display_controller_key(&c,DM_UI_BACK);
     assert(c.menu.open && c.idle.lit);
-    puts("Display controller integration scenarios passed.");
+    uint8_t record[DM_DISPLAY_RECORD_BYTES];
+    dm_display_controller_t restored;
+    dm_display_controller_key(&c,DM_UI_OK);
+    dm_display_controller_key(&c,DM_UI_DOWN);
+    assert(c.menu.draft.timeout_seconds==15 && c.menu.saved.timeout_seconds==30);
+    assert(dm_display_controller_export(&c,record));
+    assert(dm_display_controller_restore(&restored,record));
+    assert(restored.menu.saved.timeout_seconds==30 && restored.idle.timeout_s==30 && !restored.menu.editing);
+    dm_display_controller_key(&c,DM_UI_OK);
+    assert(dm_display_controller_export(&c,record));
+    assert(dm_display_controller_restore(&restored,record));
+    assert(restored.menu.saved.timeout_seconds==15 && restored.idle.timeout_s==15);
+    record[4]^=1;
+    assert(!dm_display_controller_restore(&restored,record));
+    assert(restored.menu.saved.day_percent==50 && restored.menu.saved.night_percent==20 && restored.idle.timeout_s==15 && restored.idle.lit);
+    assert(!dm_display_controller_restore(&restored,0));
+    assert(!dm_display_controller_restore(0,record));
+    assert(!dm_display_controller_export(0,record));
+    assert(!dm_display_controller_export(&c,0));
+    puts("Display controller integration and restore scenarios passed.");
     return 0;
 }

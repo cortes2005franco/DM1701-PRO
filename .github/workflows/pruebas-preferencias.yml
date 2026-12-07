@@ -45,6 +45,9 @@ jobs:
               dm_display_controller_t c;
               if (!dm_display_controller_open(&c,p)) return false;
               dm_display_controller_key(&c,DM_UI_DOWN);
+              uint8_t snapshot[DM_DISPLAY_RECORD_BYTES];
+              if(!dm_display_controller_export(&c,snapshot)) return false;
+              if(!dm_display_controller_restore(&c,snapshot)) return false;
               dm_display_menu_t m;
               dm_display_idle_t idle;
               dm_display_menu_open(&m,p);

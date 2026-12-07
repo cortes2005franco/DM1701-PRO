@@ -32,4 +32,20 @@ static inline void dm_display_controller_tick(dm_display_controller_t *c,uint32_
 {
     if(c) dm_display_idle_tick(&c->idle,ms);
 }
+/* Export only committed values. The caller owns the byte buffer. */
+static inline bool dm_display_controller_export(const dm_display_controller_t *c,
+                                                  uint8_t record[DM_DISPLAY_RECORD_BYTES])
+{
+    return c && dm_display_encode(c->menu.saved,record);
+}
+/* On a corrupt or missing record, open with defaults and report false. */
+static inline bool dm_display_controller_restore(dm_display_controller_t *c,
+                                                   const uint8_t record[DM_DISPLAY_RECORD_BYTES])
+{
+    if(!c) return false;
+    dm_display_preferences_t p;
+    bool valid=dm_display_decode(record,&p);
+    bool opened=dm_display_controller_open(c,p);
+    return valid && opened;
+}
 #endif
