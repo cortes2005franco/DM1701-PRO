@@ -51,4 +51,7 @@ Los resultados previos se conservan; no representan cierre de los hitos nuevos. 
 - [Inventario documental T1](docs/base.md).
 
 - [CI T1 aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47928629449).
-- T5 parcial (independiente): comprobación de sanitizadores y reproducibilidad de un objeto de preferencias; nueva CI pendiente.
+- T5 parcial (independiente): comprobación de sanitizadores y reproducibilidad de un objeto de preferencias; [CI aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47929342437).
+
+- T6 parcial: fuzzing de registros de interfaz con datos sintéticos, pendiente de CI.
+- T12: verificación RF externa pendiente; no requiere UV-9R Plus para avanzar en software.
