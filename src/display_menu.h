@@ -41,11 +41,17 @@ static inline void dm_display_menu_event(dm_display_menu_t *m, dm_ui_event e)
     }
     if (m->row==DM_UI_TIMEOUT) {
         static const uint8_t choices[]={0,5,15,30};
-        unsigned i=0;
-        while(i<3 && choices[i]<m->draft.timeout_seconds) i++;
-        if(delta>0 && i<3) i++;
-        if(delta<0 && i>0) i--;
-        m->draft.timeout_seconds=choices[i];
+        if(delta>0) {
+            for(unsigned i=0;i<4;i++)
+                if(choices[i]>m->draft.timeout_seconds) {
+                    m->draft.timeout_seconds=choices[i]; break;
+                }
+        } else {
+            for(int i=3;i>=0;i--)
+                if(choices[i]<m->draft.timeout_seconds) {
+                    m->draft.timeout_seconds=choices[i]; break;
+                }
+        }
     } else {
         uint8_t *v=m->row==DM_UI_DAY?&m->draft.day_percent:&m->draft.night_percent;
         int n=(int)*v+delta;
