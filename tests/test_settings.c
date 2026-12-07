@@ -88,7 +88,38 @@ static void check_idle(void) {
     count++;
     printf("%u display idle scenarios passed.\n",count);
 }
+static void check_display_record(void) {
+    uint8_t data[DM_DISPLAY_RECORD_BYTES], damaged[DM_DISPLAY_RECORD_BYTES];
+    dm_display_preferences_t p={83,17,0},out;
+    assert(dm_display_encode(p,data));
+    assert(dm_display_decode(data,&out));
+    assert(out.day_percent==83 && out.night_percent==17 && out.timeout_seconds==0);
+    for(unsigned i=0;i<DM_DISPLAY_RECORD_BYTES;i++) for(unsigned b=0;b<8;b++) {
+        memcpy(damaged,data,sizeof damaged);
+        damaged[i]^=(uint8_t)(1u<<b);
+        assert(!dm_display_decode(damaged,&out));
+        assert(out.day_percent==50 && out.night_percent==20 && out.timeout_seconds==15);
+    }
+    for(int timeout=0;timeout<=30;timeout+=5) {
+        p.timeout_seconds=(uint8_t)timeout;
+        assert(dm_display_encode(p,data));
+        assert(dm_display_decode(data,&out));
+        assert(out.day_percent==83 && out.night_percent==17 && out.timeout_seconds==timeout);
+    }
+    assert(!dm_display_decode(NULL,&out));
+    assert(out.day_percent==50 && out.night_percent==20 && out.timeout_seconds==15);
+    assert(!dm_display_decode(data,NULL));
+    assert(!dm_display_encode(p,NULL));
+    p.day_percent=0;
+    assert(!dm_display_encode(p,data));
+    p.day_percent=100; p.night_percent=101;
+    assert(!dm_display_encode(p,data));
+    p.night_percent=1; p.timeout_seconds=11;
+    assert(!dm_display_encode(p,data));
+    puts("Display record roundtrip and corruption checks passed");
+}
 int main(void){
+    check_display_record();
     check_menu();
     check_idle();
     for(int t=-1;t<=31;t++) {
