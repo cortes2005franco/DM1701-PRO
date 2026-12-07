@@ -1,0 +1,30 @@
+# DM1701-PRO — estado de desarrollo
+
+**No es un firmware instalable.** Este repositorio contiene módulos portables de preferencias y pruebas de programación embebida. No controla la radio ni genera imágenes para cargar en ella.
+
+## Resultados verificables
+
+- [Compilador ARM: comprobación aislada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47880015489).
+- [Preferencias: 139 pruebas y compilación aislada Cortex-M4](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47895093724).
+- [343.333 combinaciones de pantalla y 139 casos de configuración](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47895948788).
+
+Estos resultados no demuestran compatibilidad del firmware, funcionamiento de la pantalla física, persistencia real, autonomía ni bloqueo de transmisión.
+
+## Bloqueos
+
+1. Según la revisión técnica registrada, falta una dependencia AMBE del código de origen. Una sección vacía no sustituye un códec funcional.
+2. El intento de enlazado original registró errores ARM/Thumb. Su causa no se ha confirmado. Las compilaciones de módulos aislados no resuelven ese error.
+3. Las preferencias portables no tienen integración con las estructuras de configuración de OpenGD77.
+4. Falta una evaluación cualificada del dispositivo físico y de las protecciones frente a transmisiones accidentales.
+5. No existe instalador Windows ni binario de firmware validado.
+
+Para resolver la compatibilidad de la versión original y sus dependencias, corresponde consultar al mantenedor de OpenGD77. No se deben instalar objetos de prueba en el equipo.
+
+## Alcance
+
+Interfaz, preferencias, aprendizaje de programación embebida y seguridad en radioafición autorizada. No incluye interceptación de comunicaciones privadas, recuperación de claves ni evasión de identificación.
+
+- [Revisión de base](docs/revision-base.md)
+- [Revisión de interfaz](docs/revision-integracion-interfaz.md)
+
+El repositorio público separado de pruebas aritméticas genéricas no contiene el código privado. No se requiere repetir estas pruebas para considerar resueltos los bloqueos enumerados.
