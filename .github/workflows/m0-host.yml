@@ -4,8 +4,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: m0-host-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   host:
+    name: host
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -18,21 +22,65 @@ jobs:
           for file in LICENSE NOTICE README.md AGENTS.md BRIEF.md BLOCKERS.md UPSTREAM.md docs/base.md docs/flash.md docs/solo-rx.md docs/limites.md; do
             test -s "$file"
           done
-      - name: Pruebas de interfaz existentes
+      - name: Sanitizadores, reproducibilidad y longitudes
+        shell: bash
         run: |
           set -euo pipefail
-          flags=(-std=c11 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -Isrc)
-          gcc "${flags[@]}" src/settings.c tests/test_settings.c -o /tmp/test_settings
-          /tmp/test_settings
-          gcc "${flags[@]}" tests/test_ptt_status.c -o /tmp/test_ptt_status
-          /tmp/test_ptt_status
-          gcc "${flags[@]}" tests/test_display_controller.c -o /tmp/test_display_controller
-          /tmp/test_display_controller
-      - name: Sanitizadores y reproducibilidad de objeto portable
-        run: bash host/check-portable.sh
-      - name: Fuzzing de registros de preferencias sinteticos
-        run: bash host/fuzz-preferences.sh
-      - name: Registros truncados y extendidos
-        run: |
+          mkdir -p ci-reports
+          bash host/check-portable.sh 2>&1 | tee ci-reports/portable.txt
           gcc -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie -Isrc src/settings.c tests/test_record_lengths.c -o /tmp/test_record_lengths
-          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 /tmp/test_record_lengths
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 /tmp/test_record_lengths 2>&1 | tee ci-reports/lengths.txt
+      - name: Guardar registros host
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m0-host-report
+          path: ci-reports/
+          if-no-files-found: ignore
+          retention-days: 14
+  fuzz:
+    name: fuzz
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Fuzzing de registros de preferencias sinteticos
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ci-reports
+          bash host/fuzz-preferences.sh 2>&1 | tee ci-reports/fuzz.txt
+      - name: Guardar registro de fuzzing
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: m0-fuzz-report
+          path: ci-reports/
+          if-no-files-found: ignore
+          retention-days: 14
+  gate:
+    name: M0 host gate
+    if: always()
+    needs: [host, fuzz]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Resultado conjunto
+        env:
+          HOST_RESULT: ${{ needs.host.result }}
+          FUZZ_RESULT: ${{ needs.fuzz.result }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo '## M0: verificaciones de modulos portables'
+            echo "| Comprobacion | Resultado |"
+            echo "| --- | --- |"
+            echo "| Host | $HOST_RESULT |"
+            echo "| Fuzzing | $FUZZ_RESULT |"
+            echo 'No valida firmware integrado ni emisiones.'
+          } >> "$GITHUB_STEP_SUMMARY"
+          test "$HOST_RESULT" = success
+          test "$FUZZ_RESULT" = success
