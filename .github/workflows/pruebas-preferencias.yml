@@ -4,36 +4,55 @@ on:
   push:
     branches: [main]
     paths:
-      - 'src/settings.*'
-      - 'tests/test_settings.c'
+      - 'src/**'
+      - 'tests/**'
       - '.github/workflows/pruebas-preferencias.yml'
 permissions:
   contents: read
+concurrency:
+  group: preferences-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
-  unitarias:
+  interfaz:
     runs-on: ubuntu-24.04
-    timeout-minutes: 3
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Compilar y ejecutar pruebas sin acceso al equipo
+      - name: Pruebas de interfaz en PC
         run: |
-          gcc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -Isrc src/settings.c tests/test_settings.c -o /tmp/test_settings
+          gcc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -fno-sanitize-recover=all -Isrc src/settings.c tests/test_settings.c -o /tmp/test_settings
           /tmp/test_settings
-  arm-preferencias:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 6
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - name: Verificar compilador preinstalado
+      - name: Comprobar compilador ARM
         run: clang --version
-      - name: Compilar preferencias como objeto no instalable
+      - name: Compilar todos los modulos portables de interfaz
+        shell: bash
         run: |
-          clang --target=arm-none-eabi -std=c11 -mcpu=cortex-m4 -mthumb -Os -ffreestanding -Wall -Wextra -Werror -Isrc -c src/settings.c -o /tmp/settings.o
-          readelf -h /tmp/settings.o
-          readelf -A /tmp/settings.o
-          rm /tmp/settings.o
-          echo "Solo modulo de preferencias; no se produce firmware."
+          set -euo pipefail
+          cat > /tmp/display_check.c <<'EOF'
+          #include "display_preferences.h"
+          #include "display_menu.h"
+          #include "display_idle.h"
+          bool check_ui(void) {
+              dm_display_preferences_t p={50,20,15};
+              dm_display_menu_t m;
+              dm_display_idle_t idle;
+              dm_display_menu_open(&m,p);
+              dm_display_menu_event(&m,DM_UI_OK);
+              dm_display_menu_event(&m,DM_UI_UP);
+              dm_display_menu_event(&m,DM_UI_OK);
+              if(!dm_display_idle_configure(&idle,m.saved.timeout_seconds)) return false;
+              dm_display_idle_tick(&idle,15000u);
+              dm_display_idle_wake(&idle,DM_DISPLAY_BUTTON);
+              return idle.lit && m.saved.day_percent==51;
+          }
+          EOF
+          for source in src/settings.c /tmp/display_check.c; do
+            obj="/tmp/$(basename "$source" .c).o"
+            clang --target=arm-none-eabi -std=c11 -mcpu=cortex-m4 -mthumb -Os -ffreestanding -Wall -Wextra -Werror -Isrc -c "$source" -o "$obj"
+            readelf -h "$obj"
+            readelf -A "$obj"
+            rm "$obj"
+          done
+          echo "Objetos de interfaz aislados; no se genero firmware."
