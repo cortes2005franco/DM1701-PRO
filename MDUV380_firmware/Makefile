@@ -17,6 +17,7 @@ BOARD_DEFS = -DPLATFORM_RT84_DM1701 -DPLATFORM_VARIANT_DM1701
 ASM_DEFS = $(BOARD_DEFS) -DDEBUG
 BOARD_C_DEFS = $(ASM_DEFS)
 LDSCRIPT = STM32F405_DM1701.ld
+GAP_SYMBOL = __pre_ambe_gap
 CODEC_SLOT = 134697852
 else ifeq ($(VARIANT),uv390-10w)
 BOARD_C_DEFS = -DPLATFORM_MDUV380 -DPLATFORM_VARIANT_UV380_PLUS_10W
@@ -203,13 +204,13 @@ $(BUILD)/%.o: %.S
 	@mkdir -p $(dir $@)
 	$(CC) $(CPU) $(ASM_DEFS) -I. -Iapplication -c $< -o $@
 
-$(BUILD)/$(TARGET).elf: $(OBJS) $(LDSCRIPT) $(if $(filter dm1701,$(VARIANT)),STM32F405VGTX_FLASH.ld)
+$(BUILD)/$(TARGET).elf: $(OBJS) $(LDSCRIPT)
 	$(CC) $(OBJS) $(LDFLAGS) -o $@
-	@$(SIZE) -A $@ | awk -v codec_slot=$(CODEC_SLOT) -v flags="$(if $(ENABLED_FLAGS),$(ENABLED_FLAGS),none)" \
+	@$(SIZE) -A $@ | awk -v dm_gap="$(if $(GAP_SYMBOL),$$((0x$$($(CROSS)nm $@ | awk '$$3 == "$(GAP_SYMBOL)" {print $$1}'))),)" -v codec_slot=$(CODEC_SLOT) -v flags="$(if $(ENABLED_FLAGS),$(ENABLED_FLAGS),none)" \
 	    -v ramfloor=$(RAM_FLOOR) -v ccmfloor=$(CCM_FLOOR) ' \
 	  /^\.(isr_vector|text|rodata|data|bss|ccmram|_user_heap_stack|codec_bin_section_1) /{sz[$$1]=$$2; ad[$$1]=$$3} \
 	  END { code = sz[".isr_vector"] + sz[".text"] + sz[".rodata"]; \
-	        gap  = codec_slot - ad[".codec_bin_section_1"]; \
+	        gap  = dm_gap != "" ? dm_gap : codec_slot - ad[".codec_bin_section_1"]; \
 	        ram  = sz[".data"] + sz[".bss"] + sz["._user_heap_stack"]; \
 	        ccm  = sz[".ccmram"]; \
 	        printf "size report  flags: %s\n", flags; \

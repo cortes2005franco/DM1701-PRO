@@ -42,7 +42,11 @@ static inline void spi_flash_disable(void);
 __attribute__((section(".data.$RAM2"))) uint8_t SPI_Flash_sectorbuffer[4096];
 #elif defined(PLATFORM_MD380) || defined(PLATFORM_MDUV380) || defined(PLATFORM_RT84_DM1701) || defined(PLATFORM_MD2017)
 #define HANDLE_SPI  hspi1
+#if defined(PLATFORM_VARIANT_DM1701)
+uint8_t SPI_Flash_sectorbuffer[4096];
+#else
 __attribute__((section(".ccmram"))) uint8_t SPI_Flash_sectorbuffer[4096];
+#endif
 #else
 #error SPI FLASH: unsupported platform
 #endif

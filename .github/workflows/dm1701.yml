@@ -22,8 +22,13 @@ jobs:
           arm-none-eabi-nm --defined-only build/dm1701/opendm1701.elf > dm1701-symbols.txt
           grep -w aes256_ofb_keystream dm1701-symbols.txt
           grep -w dmrAesRxCodecFrame dm1701-symbols.txt
-          bytes=$(stat -c %s build/dm1701/opendm1701.bin)
-          test "$bytes" -ge $((0x6937c + 0x48bb0)) && test "$bytes" -le 737280
+      - name: Verify ELF placement and merged image in memory
+        run: |
+          set -o pipefail
+          python3 -m pip install pyusb==1.3.1
+          curl --fail --location --retry 3 --max-time 120 'https://www.passion-radio.com/index.php?controller=attachment&id_attachment=760' -o "$RUNNER_TEMP/donor.zip"
+          unzip -p "$RUNNER_TEMP/donor.zip" 'MD9600-CSV(2571V5)-V26.45.bin' > "$RUNNER_TEMP/donor.bin"
+          python3 tools/check_dm1701_layout.py build/dm1701/opendm1701.elf "$RUNNER_TEMP/donor.bin" | tee dm1701-layout.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -32,3 +37,5 @@ jobs:
             MDUV380_firmware/dm1701-build.log
             MDUV380_firmware/dm1701-symbols.txt
             MDUV380_firmware/build/dm1701/*.map
+            MDUV380_firmware/STM32F405_DM1701.ld
+            MDUV380_firmware/dm1701-layout.txt

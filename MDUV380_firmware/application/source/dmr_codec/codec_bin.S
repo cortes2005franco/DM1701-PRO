@@ -25,5 +25,9 @@
  *
  */
 
+#if defined(PLATFORM_VARIANT_DM1701)
+.section .codec_bin_section_1,"a",%progbits
+#else
 .section .codec_bin_section_1
+#endif
 .incbin "../application/source/linkerdata/codec_bin_section_1.bin"
