@@ -4,6 +4,8 @@
 
 ## Resultados verificables
 
+- [Última comprobación integral de los módulos aislados](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47902369078): navegación, 19 escenarios de temporización, 33 casos de compatibilidad, 343.333 combinaciones de pantalla, 139 casos de configuración y comprobaciones de guardado y recuperación de datos corruptos. Compilación ARM exitosa de los objetos portables, sin generación de firmware.
+
 - [Compilador ARM: comprobación aislada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47880015489).
 - [Preferencias: 139 pruebas y compilación aislada Cortex-M4](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47895093724).
 - [343.333 combinaciones de pantalla y 139 casos de configuración](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47895948788).
@@ -27,4 +29,4 @@ Interfaz, preferencias, aprendizaje de programación embebida y seguridad en rad
 - [Revisión de base](docs/revision-base.md)
 - [Revisión de interfaz](docs/revision-integracion-interfaz.md)
 
-El repositorio público separado de pruebas aritméticas genéricas no contiene el código privado. No se requiere repetir estas pruebas para considerar resueltos los bloqueos enumerados.
+El repositorio separado de pruebas aritméticas genéricas no es necesario para estas comprobaciones de interfaz. No se requiere repetir estas pruebas para considerar resueltos los bloqueos enumerados.
