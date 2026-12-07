@@ -42,10 +42,14 @@ jobs:
               dm_display_menu_event(&m,DM_UI_OK);
               dm_display_menu_event(&m,DM_UI_UP);
               dm_display_menu_event(&m,DM_UI_OK);
-              if(!dm_display_idle_configure(&idle,m.saved.timeout_seconds)) return false;
+              uint8_t record[DM_DISPLAY_RECORD_BYTES];
+              dm_display_preferences_t restored;
+              if(!dm_display_encode(m.saved,record)) return false;
+              if(!dm_display_decode(record,&restored)) return false;
+              if(!dm_display_idle_configure(&idle,restored.timeout_seconds)) return false;
               dm_display_idle_tick(&idle,15000u);
               dm_display_idle_wake(&idle,DM_DISPLAY_BUTTON);
-              return idle.lit && m.saved.day_percent==51;
+              return idle.lit && restored.day_percent==51 && restored.night_percent==20;
           }
           EOF
           for source in src/settings.c /tmp/display_check.c; do
