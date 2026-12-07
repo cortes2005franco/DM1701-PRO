@@ -1,0 +1,23 @@
+name: Pruebas de preferencias
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/settings.*'
+      - 'tests/test_settings.c'
+      - '.github/workflows/pruebas-preferencias.yml'
+permissions:
+  contents: read
+jobs:
+  unitarias:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compilar y ejecutar pruebas sin acceso al equipo
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -Isrc src/settings.c tests/test_settings.c -o /tmp/test_settings
+          /tmp/test_settings
