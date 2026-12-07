@@ -32,3 +32,7 @@ jobs:
         run: bash host/check-portable.sh
       - name: Fuzzing de registros de preferencias sinteticos
         run: bash host/fuzz-preferences.sh
+      - name: Registros truncados y extendidos
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -g -fsanitize=address,undefined -fno-sanitize-recover=all -fno-pie -no-pie -Isrc src/settings.c tests/test_record_lengths.c -o /tmp/test_record_lengths
+          ASAN_OPTIONS=detect_leaks=1:halt_on_error=1 /tmp/test_record_lengths

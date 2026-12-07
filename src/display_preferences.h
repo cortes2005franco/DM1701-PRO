@@ -2,6 +2,7 @@
 #define DM_DISPLAY_PREFERENCES_H
 #include <stdbool.h>
 #include <stdint.h>
+#include <stddef.h>
 
 /* Independent UI model. Not a native OpenGD77 structure or a hardware driver. */
 typedef struct {
@@ -60,5 +61,12 @@ static inline bool dm_display_decode(const uint8_t in[DM_DISPLAY_RECORD_BYTES],
     for(unsigned i=0;i<4;i++) crc|=(uint32_t)in[8+i]<<(8*i);
     if(crc!=dm_display_crc(in)) return false;
     return dm_display_preferences_set(out,in[4],in[5],in[6]);
+}
+/* Reject truncated or extended serialized records before reading bytes. */
+static inline bool dm_display_decode_sized(const uint8_t *in, size_t size,
+                                          dm_display_preferences_t *out)
+{
+    if (size != DM_DISPLAY_RECORD_BYTES) return dm_display_decode(NULL, out);
+    return dm_display_decode(in, out);
 }
 #endif

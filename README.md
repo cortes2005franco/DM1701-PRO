@@ -53,5 +53,8 @@ Los resultados previos se conservan; no representan cierre de los hitos nuevos. 
 - [CI T1 aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47928629449).
 - T5 parcial (independiente): comprobación de sanitizadores y reproducibilidad de un objeto de preferencias; [CI aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47929342437).
 
-- T6 parcial: fuzzing de registros de interfaz con datos sintéticos, pendiente de CI.
+- T6 parcial: fuzzing de registros de interfaz con datos sintéticos, [CI aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47930194885).
 - T12: verificación RF externa pendiente; no requiere UV-9R Plus para avanzar en software.
+
+- T6 ampliado: validación de longitud exacta de registros de preferencias, 70 comprobaciones previstas y fuzzing de entradas cortas. Nueva CI pendiente.
+- Avance según los criterios originales: M0 abierto; 0 de 9 hitos cerrados. No hay firmware integrado. Los resultados host no equivalen a progreso de integración o validación RF.

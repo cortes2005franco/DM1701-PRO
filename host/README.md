@@ -8,4 +8,6 @@ Esto comprueba un objeto portable con el mismo compilador, no reproducibilidad c
 
 ## Fuzzing de preferencias
 
-`bash host/fuzz-preferences.sh` usa clang/libFuzzer, ASan y UBSan con 100.000 ejecuciones previstas y tres semillas sintéticas. Comprueba codificación, decodificación, valores predeterminados ante corrupción y roundtrip. No procesa señales de radio ni claves. La cifra real y resultados se consultan en CI.
+`bash host/fuzz-preferences.sh` usa clang/libFuzzer, ASan y UBSan con 100.000 ejecuciones previstas y cuatro semillas sintéticas. Comprueba codificación, decodificación, valores predeterminados ante corrupción y roundtrip. No procesa señales de radio ni claves. La cifra real y resultados se consultan en CI.
+
+Las funciones decode_sized exigen longitud exacta antes de leer bytes. Las pruebas de longitudes verifican registros de 0 a 32 bytes y punteros nulos. El fuzzing ya no descarta entradas cortas.

@@ -7,10 +7,9 @@
 #include <string.h>
 
 int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
-    if (size < DM_SETTINGS_BYTES) return 0;
     dm_settings_t s;
     uint8_t record[DM_SETTINGS_BYTES];
-    if (dm_settings_decode(data, &s)) {
+    if (dm_settings_decode_sized(data, size, &s)) {
         assert(s.brightness <= 100 && s.timeout_s >= 5 && s.timeout_s <= 120);
         assert(dm_settings_encode(&s, record));
         assert(memcmp(data, record, sizeof record) == 0);
@@ -19,12 +18,13 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     }
     dm_display_preferences_t p;
     uint8_t display[DM_DISPLAY_RECORD_BYTES];
-    if (dm_display_decode(data, &p)) {
+    if (dm_display_decode_sized(data, size, &p)) {
         assert(dm_display_encode(p, display));
         assert(memcmp(data, display, sizeof display) == 0);
     } else {
         assert(p.day_percent == 50 && p.night_percent == 20 && p.timeout_seconds == 15);
     }
+    if (size < 6) return 0;
     s = (dm_settings_t){data[0], data[1], (data[2] & 1u) != 0};
     if (dm_settings_encode(&s, record)) {
         dm_settings_t restored;
