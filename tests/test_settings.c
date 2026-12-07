@@ -1,6 +1,7 @@
 #include "settings.h"
 #include "display_preferences.h"
 #include "display_menu.h"
+#include "display_idle.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -54,8 +55,42 @@ static void check_menu(void) {
     assert(m.saved.day_percent==50 && m.saved.night_percent==20 && m.saved.timeout_seconds==15);
     puts("Display menu navigation checks passed");
 }
+static void check_idle(void) {
+    dm_display_idle_t s;
+    const int timeouts[]={5,15,30};
+    const dm_display_wake_t events[]={DM_DISPLAY_BUTTON,DM_DISPLAY_VOLUME,DM_DISPLAY_ACTIVITY_DEMO};
+    unsigned count=0;
+    for(unsigned i=0;i<3;i++) {
+        uint32_t duration=(uint32_t)timeouts[i]*1000u;
+        for(unsigned j=0;j<3;j++) {
+            assert(dm_display_idle_configure(&s,timeouts[i]));
+            dm_display_idle_tick(&s,duration-1);
+            assert(s.lit && s.remaining_ms==1);
+            dm_display_idle_tick(&s,1);
+            assert(!s.lit && s.remaining_ms==0);
+            dm_display_idle_wake(&s,events[j]);
+            assert(s.lit && s.remaining_ms==duration);
+            dm_display_idle_tick(&s,1);
+            dm_display_idle_wake(&s,events[j]);
+            assert(s.lit && s.remaining_ms==duration);
+            dm_display_idle_tick(&s,UINT32_MAX);
+            assert(!s.lit && s.remaining_ms==0);
+            count++;
+        }
+    }
+    assert(dm_display_idle_configure(&s,0));
+    dm_display_idle_tick(&s,UINT32_MAX);
+    assert(s.lit);
+    assert(!dm_display_idle_configure(&s,10));
+    assert(s.timeout_s==0 && s.lit);
+    dm_display_idle_wake(&s,(dm_display_wake_t)99);
+    assert(s.lit && s.remaining_ms==0);
+    count++;
+    printf("%u display idle scenarios passed.\n",count);
+}
 int main(void){
     check_menu();
+    check_idle();
     uint8_t raw[DM_SETTINGS_BYTES],copy[DM_SETTINGS_BYTES];
     dm_settings_t s={77,30,false},out;
     unsigned checks=0;
