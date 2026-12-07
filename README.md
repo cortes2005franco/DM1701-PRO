@@ -30,3 +30,35 @@ Interfaz, preferencias, aprendizaje de programación embebida y seguridad en rad
 - [Revisión de interfaz](docs/revision-integracion-interfaz.md)
 
 El repositorio separado de pruebas aritméticas genéricas no es necesario para estas comprobaciones de interfaz. No se requiere repetir estas pruebas para considerar resueltos los bloqueos enumerados.
+
+## Registro de hitos M0–M8
+
+| Hito | Estado |
+|---|---|
+| M0 | T0: CI host aprobada; T1: revisión documental de FM, memorias, menús, CPS y licencias; M0 abierto |
+| M1 | Pendiente |
+| M2 | Pendiente |
+| M3 | Pendiente |
+| M4 | Pendiente |
+| M5 | Fuera del alcance de acceso no autorizado |
+| M6 | Fuera del alcance de acceso no autorizado |
+| M7 | Pendiente de definición autorizada |
+| M8 | Pendiente |
+
+Los resultados previos se conservan; no representan cierre de los hitos nuevos. [Bloqueos](BLOCKERS.md) · [Referencia externa](UPSTREAM.md).
+
+- [CI T0 aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47927263583).
+- [Inventario documental T1](docs/base.md).
+
+- [CI T1 aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47928629449).
+- T5 parcial (independiente): comprobación de sanitizadores y reproducibilidad de un objeto de preferencias; [CI aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47929342437).
+
+- T6 parcial: fuzzing de registros de interfaz con datos sintéticos, [CI aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47930194885).
+- T12: verificación RF externa pendiente; no requiere UV-9R Plus para avanzar en software.
+
+- T6 ampliado: validación de longitud exacta de registros de preferencias, 70 comprobaciones previstas y fuzzing de entradas cortas. [CI aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47931021007).
+- Avance según los criterios originales: M0 abierto; 0 de 9 hitos cerrados. No hay firmware integrado. Los resultados host no equivalen a progreso de integración o validación RF.
+
+- Optimización CI de módulos portables: host y fuzzing en paralelo, puerta conjunta y registros descargables. Sin integración de firmware ni avance de recepción RF; [CI aprobada](https://github.com/cortes2005franco/DM1701-PRO/actions/runs/47932072239).
+
+- [T2: evaluación de integración y decisión](docs/integracion.md). No se ha importado ni compilado firmware. El alcance original no se puede completar mediante esta revisión.

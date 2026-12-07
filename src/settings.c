@@ -30,3 +30,8 @@ bool dm_settings_decode(const uint8_t in[DM_SETTINGS_BYTES], dm_settings_t *out)
     if(!valid(&candidate)) return false;
     *out=candidate;return true;
 }
+
+bool dm_settings_decode_sized(const uint8_t *in, size_t size, dm_settings_t *out) {
+    if (size != DM_SETTINGS_BYTES) return dm_settings_decode(NULL, out);
+    return dm_settings_decode(in, out);
+}
