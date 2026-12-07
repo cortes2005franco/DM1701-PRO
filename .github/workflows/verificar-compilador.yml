@@ -1,0 +1,30 @@
+name: Verificar compilador ARM
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/verificar-compilador.yml'
+permissions:
+  contents: read
+jobs:
+  verificar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - name: Instalar herramientas ARM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi
+          arm-none-eabi-gcc --version
+      - name: Comprobar arquitectura y compilacion aislada
+        shell: bash
+        run: |
+          set -euo pipefail
+          tempdir="$(mktemp -d)"
+          trap 'rm -rf "$tempdir"' EXIT
+          printf '%s\n' '_Static_assert(sizeof(unsigned int) == 4, "Expected 32 bits");' 'unsigned int test_value(unsigned int x) { return x + 1u; }' > "$tempdir/check.c"
+          arm-none-eabi-gcc -mcpu=cortex-m4 -mthumb -ffreestanding -Wall -Wextra -Werror -c "$tempdir/check.c" -o "$tempdir/check.o"
+          arm-none-eabi-readelf -h "$tempdir/check.o"
+          arm-none-eabi-readelf -A "$tempdir/check.o"
+          echo "Compilacion aislada correcta. No se genero firmware ni archivo instalable."
