@@ -1,5 +1,6 @@
 #include "settings.h"
 #include "display_preferences.h"
+#include "display_menu.h"
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -24,7 +25,37 @@ static unsigned check_display(void) {
     }
     return count;
 }
+static void check_menu(void) {
+    dm_display_menu_t m;
+    dm_display_menu_open(&m,(dm_display_preferences_t){100,1,10});
+    assert(m.open && !m.editing && m.row==DM_UI_DAY);
+    dm_display_menu_event(&m,DM_UI_OK);
+    dm_display_menu_event(&m,DM_UI_UP); assert(m.draft.day_percent==100);
+    dm_display_menu_event(&m,DM_UI_DOWN); assert(m.draft.day_percent==99);
+    dm_display_menu_event(&m,DM_UI_BACK); assert(m.saved.day_percent==100&&!m.editing);
+    dm_display_menu_event(&m,DM_UI_DOWN); assert(m.row==DM_UI_NIGHT);
+    dm_display_menu_event(&m,DM_UI_OK);
+    dm_display_menu_event(&m,DM_UI_DOWN); assert(m.draft.night_percent==1);
+    dm_display_menu_event(&m,DM_UI_UP);
+    dm_display_menu_event(&m,DM_UI_OK); assert(m.saved.night_percent==2);
+    dm_display_menu_event(&m,DM_UI_DOWN); assert(m.row==DM_UI_TIMEOUT);
+    dm_display_menu_event(&m,DM_UI_OK);
+    dm_display_menu_event(&m,DM_UI_UP); assert(m.draft.timeout_seconds==15);
+    dm_display_menu_event(&m,DM_UI_UP); assert(m.draft.timeout_seconds==30);
+    dm_display_menu_event(&m,DM_UI_UP); assert(m.draft.timeout_seconds==30);
+    dm_display_menu_event(&m,DM_UI_DOWN); assert(m.draft.timeout_seconds==15);
+    dm_display_menu_event(&m,DM_UI_DOWN); assert(m.draft.timeout_seconds==5);
+    dm_display_menu_event(&m,DM_UI_DOWN); assert(m.draft.timeout_seconds==0);
+    dm_display_menu_event(&m,DM_UI_DOWN); assert(m.draft.timeout_seconds==0);
+    dm_display_menu_event(&m,DM_UI_OK); assert(m.saved.timeout_seconds==0);
+    dm_display_menu_event(&m,DM_UI_BACK); assert(!m.open);
+    dm_display_menu_event(&m,DM_UI_OK); assert(!m.open);
+    dm_display_menu_open(&m,(dm_display_preferences_t){0,0,255});
+    assert(m.saved.day_percent==50 && m.saved.night_percent==20 && m.saved.timeout_seconds==15);
+    puts("Display menu navigation checks passed");
+}
 int main(void){
+    check_menu();
     uint8_t raw[DM_SETTINGS_BYTES],copy[DM_SETTINGS_BYTES];
     dm_settings_t s={77,30,false},out;
     unsigned checks=0;
