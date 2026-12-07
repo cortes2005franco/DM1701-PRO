@@ -1,0 +1,34 @@
+name: DM-1701 diagnostic build
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  dm1701:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: MDUV380_firmware
+    steps:
+      - uses: actions/checkout@v4
+      - uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: "14.2.Rel1"
+      - name: Compile DM1701_FW with integrated AES
+        run: |
+          set -o pipefail
+          make -k -j"$(nproc)" dm1701 PROFILE=release REPRODUCIBLE=1 2>&1 | tee dm1701-build.log
+      - name: Verify linked AES and application bounds
+        run: |
+          arm-none-eabi-nm --defined-only build/dm1701/opendm1701.elf > dm1701-symbols.txt
+          grep -w aes256_ofb_keystream dm1701-symbols.txt
+          grep -w dmrAesRxCodecFrame dm1701-symbols.txt
+          bytes=$(stat -c %s build/dm1701/opendm1701.bin)
+          test "$bytes" -ge $((0x6937c + 0x48bb0)) && test "$bytes" -le 737280
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dm1701-diagnostics
+          path: |
+            MDUV380_firmware/dm1701-build.log
+            MDUV380_firmware/dm1701-symbols.txt
+            MDUV380_firmware/build/dm1701/*.map
