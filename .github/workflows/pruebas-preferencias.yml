@@ -21,3 +21,21 @@ jobs:
         run: |
           gcc -std=c11 -Wall -Wextra -Werror -fsanitize=undefined -Isrc src/settings.c tests/test_settings.c -o /tmp/test_settings
           /tmp/test_settings
+  arm-preferencias:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Instalar compilador ARM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi
+      - name: Compilar preferencias como objeto no instalable
+        run: |
+          arm-none-eabi-gcc -std=c11 -mcpu=cortex-m4 -mthumb -Os -ffreestanding -Wall -Wextra -Werror -Isrc -c src/settings.c -o /tmp/settings.o
+          arm-none-eabi-size /tmp/settings.o
+          arm-none-eabi-readelf -A /tmp/settings.o
+          rm /tmp/settings.o
+          echo "Solo modulo de preferencias; no se produce firmware."
